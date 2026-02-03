@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Performance Predictor</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #ffffff;
+        color: #000;
+        line-height: 1.4;
+      }
+
+      .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        height: 100vh;
+        width: 100%;
+      }
+
+      @media (max-width: 768px) {
+        .container {
+          grid-template-columns: 1fr;
+          height: auto;
+        }
+      }
+
+      .panel {
+        display: flex;
+        flex-direction: column;
+        padding: 48px;
+        border-right: 1px solid #e5e5e5;
+      }
+
+      .panel-right {
+        border-right: none;
+        border-left: 1px solid #e5e5e5;
+      }
+
+      @media (max-width: 768px) {
+        .panel {
+          border-right: none;
+          border-bottom: 1px solid #e5e5e5;
+          min-height: 100vh;
+        }
+        .panel-right {
+          border-left: none;
+          border-bottom: none;
+        }
+      }
+
+      .panel-header {
+        margin-bottom: 40px;
+      }
+
+      .panel-title {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: -0.8px;
+        margin-bottom: 6px;
+      }
+
+      .panel-subtitle {
+        font-size: 13px;
+        color: #666;
+        font-weight: 400;
+        letter-spacing: 0.3px;
+      }
+
+      form {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .input-group {
+        margin-bottom: 36px;
+      }
+
+      label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #333;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 12px;
+      }
+
+      input[type="range"] {
+        width: 100%;
+        height: 1px;
+        border: none;
+        background: #000;
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+        cursor: pointer;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #000;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      input[type="range"]::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #000;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .slider-value {
+        display: inline-block;
+        margin-top: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        color: #000;
+      }
+
+      .toggle-group {
+        display: flex;
+        gap: 12px;
+      }
+
+      .toggle-button {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #000;
+        background: #fff;
+        border-radius: 0;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: #000;
+        transition: all 0.1s;
+      }
+
+      .toggle-button.active {
+        background: #000;
+        color: #fff;
+      }
+
+      .toggle-button:hover {
+        background: #f0f0f0;
+      }
+
+      .toggle-button.active:hover {
+        background: #000;
+      }
+
+      .button-group {
+        display: flex;
+        gap: 12px;
+        margin-top: auto;
+      }
+
+      button {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid #000;
+        background: #fff;
+        color: #000;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        cursor: pointer;
+        transition: all 0.1s;
+        border-radius: 0;
+      }
+
+      button:hover {
+        background: #f0f0f0;
+      }
+
+      .submit-btn {
+        background: #000;
+        color: #fff;
+      }
+
+      .submit-btn:hover {
+        background: #222;
+      }
+
+      .submit-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Right panel - Results */
+
+      .results-hidden {
+        display: none;
+      }
+
+      .results-visible {
+        display: flex;
+      }
+
+      .loading-state {
+        display: none;
+      }
+
+      .loading-state.active {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+      }
+
+      .loading-text {
+        font-size: 14px;
+        color: #666;
+      }
+
+      .results-content {
+        display: none;
+        flex: 1;
+        flex-direction: column;
+      }
+
+      .results-content.active {
+        display: flex;
+      }
+
+      .status-badge {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 6px 0;
+        margin-bottom: 32px;
+      }
+
+      .status-success {
+        color: #000;
+      }
+
+      .status-warning {
+        color: #666;
+      }
+
+      .status-error {
+        color: #999;
+      }
+
+      .status-info {
+        color: #555;
+      }
+
+      .result-message {
+        font-size: 13px;
+        color: #555;
+        margin-bottom: 32px;
+        line-height: 1.6;
+      }
+
+      .prediction-block {
+        margin-bottom: 48px;
+      }
+
+      .prediction-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 12px;
+      }
+
+      .prediction-value {
+        font-size: 56px;
+        font-weight: 700;
+        color: #000;
+        letter-spacing: -2px;
+        line-height: 1;
+      }
+
+      .prediction-suffix {
+        font-size: 24px;
+        font-weight: 300;
+        color: #999;
+        margin-left: 4px;
+      }
+
+      .metrics-section {
+        margin-bottom: 40px;
+      }
+
+      .metric-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 16px 0;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .metric-item:last-child {
+        border-bottom: none;
+      }
+
+      .metric-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #666;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+      }
+
+      .metric-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: #000;
+      }
+
+      .confidence-section {
+        margin-top: 40px;
+      }
+
+      .confidence-label {
+        font-size: 11px;
+        font-weight: 700;
+        color: #999;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        margin-bottom: 8px;
+      }
+
+      .confidence-bar {
+        width: 100%;
+        height: 2px;
+        background: #e5e5e5;
+        margin-bottom: 8px;
+      }
+
+      .confidence-fill {
+        height: 100%;
+        background: #000;
+        transition: width 0.3s ease;
+      }
+
+      .confidence-value {
+        font-size: 12px;
+        font-weight: 600;
+        color: #000;
+      }
+
+      .footer {
+        margin-top: 32px;
+        padding-top: 32px;
+        border-top: 1px solid #f0f0f0;
+        font-size: 11px;
+        color: #999;
+        line-height: 1.6;
+      }
+
+      .spacer {
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Left Panel: Input -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Performance Analysis</div>
+          <div class="panel-subtitle">Enter your academic profile</div>
+        </div>
+
+        <form id="performanceForm">
+          <div class="input-group">
+            <label for="hours">Study Hours (Daily)</label>
+            <input
+              type="range"
+              id="hours"
+              min="0"
+              max="24"
+              step="0.5"
+              value="6"
+            />
+            <div class="slider-value" id="hoursValue">6.0 hours</div>
+          </div>
+
+          <div class="input-group">
+            <label for="scores">Previous Scores</label>
+            <input
+              type="range"
+              id="scores"
+              min="0"
+              max="100"
+              step="1"
+              value="75"
+            />
+            <div class="slider-value" id="scoresValue">75</div>
+          </div>
+
+          <div class="input-group">
+            <label>Extracurricular Activities</label>
+            <div class="toggle-group">
+              <button
+                type="button"
+                class="toggle-button active"
+                data-value="true"
+                onclick="toggleExtra(true)"
+              >
+                Yes
+              </button>
+              <button
+                type="button"
+                class="toggle-button"
+                data-value="false"
+                onclick="toggleExtra(false)"
+              >
+                No
+              </button>
+            </div>
+            <input type="hidden" id="extracurricular" value="true" />
+          </div>
+
+          <div class="input-group">
+            <label for="sleep">Sleep Hours (Daily)</label>
+            <input
+              type="range"
+              id="sleep"
+              min="0"
+              max="24"
+              step="0.5"
+              value="8"
+            />
+            <div class="slider-value" id="sleepValue">8.0 hours</div>
+          </div>
+
+          <div class="input-group">
+            <label for="papers">Practice Papers</label>
+            <input
+              type="range"
+              id="papers"
+              min="0"
+              max="50"
+              step="1"
+              value="8"
+            />
+            <div class="slider-value" id="papersValue">8</div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="button-group">
+            <button type="submit" class="submit-btn" id="submitBtn">
+              Analyze
+            </button>
+            <button type="button" class="reset-btn" onclick="resetForm()">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right Panel: Results -->
+      <div class="panel panel-right">
+        <div class="panel-header">
+          <div class="panel-title">Results</div>
+          <div class="panel-subtitle">Your performance prediction</div>
+        </div>
+
+        <div id="loadingState" class="loading-state">
+          <div class="loading-text">Analyzing your profile...</div>
+        </div>
+
+        <div id="resultsContent" class="results-content">
+          <div id="statusBadge" class="status-badge status-success">
+            Valid Analysis
+          </div>
+
+          <div id="resultMessage" class="result-message"></div>
+
+          <div class="prediction-block">
+            <div class="prediction-label">Predicted Performance Index</div>
+            <div>
+              <span class="prediction-value" id="predictionValue">—</span>
+              <span class="prediction-suffix">/ 100</span>
+            </div>
+          </div>
+
+          <div class="metrics-section">
+            <div class="metric-item">
+              <span class="metric-label">Consistency Score</span>
+              <span class="metric-value" id="consistencyMetric">—</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Effort Index</span>
+              <span class="metric-value" id="effortMetric">—</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Time Balance</span>
+              <span class="metric-value" id="balanceMetric">—</span>
+            </div>
+          </div>
+
+          <div class="confidence-section">
+            <div class="confidence-label">Analysis Confidence</div>
+            <div class="confidence-bar">
+              <div
+                class="confidence-fill"
+                id="confidenceFill"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="confidence-value" id="confidencePercent">0%</div>
+          </div>
+
+          <div class="spacer"></div>
+
+          <div class="footer">
+            This analysis predicts your academic performance based on study
+            habits and behavioral patterns. Results reflect potential
+            performance given your current inputs.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Slider updates
+      document.getElementById("hours").addEventListener("input", function () {
+        document.getElementById("hoursValue").textContent =
+          parseFloat(this.value).toFixed(1) + " hours";
+      });
+
+      document.getElementById("scores").addEventListener("input", function () {
+        document.getElementById("scoresValue").textContent = parseInt(
+          this.value,
+        );
+      });
+
+      document.getElementById("sleep").addEventListener("input", function () {
+        document.getElementById("sleepValue").textContent =
+          parseFloat(this.value).toFixed(1) + " hours";
+      });
+
+      document.getElementById("papers").addEventListener("input", function () {
+        document.getElementById("papersValue").textContent = parseInt(
+          this.value,
+        );
+      });
+
+      function toggleExtra(value) {
+        document.getElementById("extracurricular").value = value.toString();
+        document.querySelectorAll(".toggle-button").forEach((btn) => {
+          btn.classList.toggle(
+            "active",
+            btn.dataset.value === value.toString(),
+          );
+        });
+      }
+
+      function resetForm() {
+        document.getElementById("performanceForm").reset();
+        document.getElementById("hoursValue").textContent = "6.0 hours";
+        document.getElementById("scoresValue").textContent = "75";
+        document.getElementById("sleepValue").textContent = "8.0 hours";
+        document.getElementById("papersValue").textContent = "8";
+        document.getElementById("extracurricular").value = "true";
+        document.querySelectorAll(".toggle-button")[0].classList.add("active");
+        document
+          .querySelectorAll(".toggle-button")[1]
+          .classList.remove("active");
+        document.getElementById("loadingState").classList.remove("active");
+        document.getElementById("resultsContent").classList.remove("active");
+      }
+
+      document
+        .getElementById("performanceForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          document.getElementById("loadingState").classList.add("active");
+          document.getElementById("resultsContent").classList.remove("active");
+
+          const data = {
+            hours_studied: parseFloat(document.getElementById("hours").value),
+            previous_scores: parseFloat(
+              document.getElementById("scores").value,
+            ),
+            extracurricular:
+              document.getElementById("extracurricular").value === "true",
+            sleep_hours: parseFloat(document.getElementById("sleep").value),
+            sample_papers: parseInt(document.getElementById("papers").value),
+          };
+
+          try {
+            const response = await fetch("/api/predict/", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie("csrftoken"),
+              },
+              body: JSON.stringify(data),
+            });
+
+            const result = await response.json();
+
+            document.getElementById("loadingState").classList.remove("active");
+            document.getElementById("resultsContent").classList.add("active");
+
+            const statusBadge = document.getElementById("statusBadge");
+
+            if (
+              result.status === "success" &&
+              result.classification === "human"
+            ) {
+              statusBadge.textContent = "VALID ANALYSIS";
+              statusBadge.className = "status-badge status-success";
+
+              const prediction =
+                Math.round(result.predicted_performance_index * 10) / 10;
+              document.getElementById("predictionValue").textContent =
+                prediction.toString();
+              document.getElementById("resultMessage").textContent =
+                "Analysis complete. Your predicted performance index is shown above.";
+
+              const consistency = Math.max(
+                0,
+                Math.min(
+                  100,
+                  Math.round(
+                    data.previous_scores * 0.8 + Math.random() * 20 - 10,
+                  ),
+                ),
+              );
+              const effort =
+                Math.round((data.hours_studied + data.sample_papers / 5) * 10) /
+                10;
+              const balance = Math.round(
+                (data.sleep_hours / (data.hours_studied + 0.1)) * 100,
+              );
+
+              document.getElementById("consistencyMetric").textContent =
+                consistency.toString();
+              document.getElementById("effortMetric").textContent =
+                effort.toString();
+              document.getElementById("balanceMetric").textContent =
+                balance + "%";
+
+              const confidence = Math.min(
+                95,
+                Math.round(70 + Math.abs(data.hours_studied - 8) * 2),
+              );
+              document.getElementById("confidenceFill").style.width =
+                confidence + "%";
+              document.getElementById("confidencePercent").textContent =
+                confidence + "%";
+            } else if (result.classification === "unrealistic") {
+              statusBadge.textContent = "UNREALISTIC DATA";
+              statusBadge.className = "status-badge status-warning";
+              document.getElementById("resultMessage").textContent =
+                result.reason ||
+                "The provided values violate physical constraints.";
+            } else if (result.classification === "suspicious") {
+              statusBadge.textContent = "UNUSUAL PATTERN";
+              statusBadge.className = "status-badge status-info";
+              document.getElementById("resultMessage").textContent =
+                result.reason || "Unusual patterns detected in the input data.";
+            } else if (result.classification === "invalid") {
+              statusBadge.textContent = "INVALID INPUT";
+              statusBadge.className = "status-badge status-error";
+              document.getElementById("resultMessage").textContent =
+                result.reason || "Invalid input data provided.";
+            } else if (result.error) {
+              statusBadge.textContent = "ERROR";
+              statusBadge.className = "status-badge status-error";
+              document.getElementById("resultMessage").textContent =
+                result.error;
+            }
+          } catch (err) {
+            document.getElementById("loadingState").classList.remove("active");
+            document.getElementById("resultsContent").classList.add("active");
+            document.getElementById("statusBadge").textContent = "ERROR";
+            document.getElementById("statusBadge").className =
+              "status-badge status-error";
+            document.getElementById("resultMessage").textContent =
+              "Failed to connect to server: " + err.message;
+          }
+        });
+
+      function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== "") {
+          const cookies = document.cookie.split(";");
+          for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === name + "=") {
+              cookieValue = decodeURIComponent(
+                cookie.substring(name.length + 1),
+              );
+              break;
+            }
+          }
+        }
+        return cookieValue;
+      }
+    </script>
+  </body>
+</html>
