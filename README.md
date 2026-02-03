@@ -2,7 +2,7 @@
 
 An AI-powered system that predicts student academic performance using machine learning. This Django REST API analyzes study habits, previous scores, extracurricular activities, sleep patterns, and practice intensity to forecast performance with 99% accuracy.
 
-## 🎯 Key Features
+## Key Features
 
 - **19-Feature ML Model** (Linear Regression): 99% accuracy (R²=0.9890)
 - **4-Layer Validation System**: Data type checks → Physical constraints → ML anomaly detection → Bot pattern detection
@@ -11,7 +11,7 @@ An AI-powered system that predicts student academic performance using machine le
 - **Real-time Predictions**: Instant analysis with confidence scores
 - **Hybrid Architecture**: Combines rule-based validation with ML-based predictions
 
-## 📋 Tech Stack
+## Tech Stack
 
 - **Backend**: Django 5.2.10
 - **API**: Django REST Framework
@@ -21,7 +21,7 @@ An AI-powered system that predicts student academic performance using machine le
 - **Model Storage**: Joblib
 - **Frontend**: HTML5, CSS3, Vanilla JavaScript
 
-## 📊 Dataset & Model
+##  Dataset & Model
 
 **Input Features (5 raw + 14 engineered = 19 total)**:
 
@@ -40,7 +40,7 @@ An AI-powered system that predicts student academic performance using machine le
 - RMSE: 2.0203
 - MAE: 1.6106
 
-## 🚀 Quick Start
+## Quick Start
 
 ### 1. Setup Environment
 
@@ -84,7 +84,7 @@ python manage.py runserver 0.0.0.0:8000
 
 **Access the app**: http://127.0.0.1:8000/api/form/
 
-## 🔌 API Endpoints
+##  API Endpoints
 
 ### POST /api/predict/
 
@@ -143,7 +143,7 @@ python manage.py runserver 0.0.0.0:8000
 - **extracurricular**: true/false (boolean)
 - **Physical constraint**: hours_studied + sleep_hours ≤ 24
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 student_ml/
@@ -178,7 +178,7 @@ student_ml/
     ├── wsgi.py & asgi.py         # Server configs
 ```
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 USER INPUT (Form)
@@ -218,16 +218,16 @@ POST /api/predict/ (JSON)
    - And 14 more behavioral metrics
 
 3. **Gatekeeper validates**:
-   - ✅ Data types correct?
-   - ✅ Physical constraints satisfied?
-   - ✅ ML says it's human-like?
-   - ✅ No bot patterns detected?
+   - Data types correct?
+   - Physical constraints satisfied?
+   - ML says it's human-like?
+   - No bot patterns detected?
 
 4. **If valid**, model predicts your grade (0-100)
 
 5. **Results shown** as clean numbers with confidence score
 
-## 🔒 Validation Layers
+## Validation Layers
 
 | Layer | Check                                | Type          |
 | ----- | ------------------------------------ | ------------- |
@@ -238,12 +238,12 @@ POST /api/predict/ (JSON)
 
 **Classifications**:
 
-- ✅ **VALID ANALYSIS**: Passed all checks, prediction made
-- ⚠️ **UNREALISTIC DATA**: Violates physical constraints
-- ❓ **UNUSUAL PATTERN**: Statistically anomalous
-- ❌ **INVALID INPUT**: Data format errors
+- **VALID ANALYSIS**: Passed all checks, prediction made
+- **UNREALISTIC DATA**: Violates physical constraints
+- **UNUSUAL PATTERN**: Statistically anomalous
+- **INVALID INPUT**: Data format errors
 
-## 📊 Results Interpretation
+## Results Interpretation
 
 ### Predicted Performance Index (0-100)
 
@@ -282,7 +282,7 @@ How certain the system is about its prediction.
 - **50-79%**: Moderately confident
 - **<50%**: Low confidence (unusual input)
 
-## 🔧 Key Files Explained
+## Key Files Explained
 
 | File                       | Purpose                                                    |
 | -------------------------- | ---------------------------------------------------------- |
@@ -295,25 +295,3 @@ How certain the system is about its prediction.
 | `train_model.py`           | Trains model on dataset.csv                                |
 | `load_data.py`             | Loads CSV data into database                               |
 
-## 🚀 Future Enhancements
-
-- Add more ML algorithms (SVM, Neural Networks) for comparison
-- Implement model versioning and retraining pipeline
-- Deploy to cloud (AWS/Google Cloud/Heroku)
-- Add user authentication and prediction history
-- Rate limiting and bot protection
-- Mobile app integration
-- Advanced confidence metrics
-
-## 📝 License
-
-MIT License - See LICENSE file for details
-
-## 💡 How This Differs from Similar Projects
-
-✅ **99% accuracy** - Better than most student performance models  
-✅ **19 engineered features** - Deep behavioral analysis  
-✅ **4-layer validation** - Prevents garbage input  
-✅ **Minimalist UI** - Clean numbers, no visual fluff  
-✅ **Transparent results** - Clear explanations of every metric  
-✅ **Open source** - Full code visibility
